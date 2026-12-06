@@ -1,0 +1,31 @@
+# Build output
+build/
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+*.rbxl.lock
+*.rbxlx.lock
+
+# Rojo / luau-lsp generated files
+sourcemap.json
+
+# Package managers
+Packages/
+ServerPackages/
+DevPackages/
+wally.lock
+
+# Editors and OS files
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local environment and logs
+.env
+.env.*
+*.log

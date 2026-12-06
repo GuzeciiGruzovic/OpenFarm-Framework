@@ -1,0 +1,12 @@
+{
+  "name": "OpenFarm",
+  "tree": {
+    "$className": "Folder",
+    "OpenFarm": {
+      "$path": "src/Shared"
+    },
+    "OpenFarmServer": {
+      "$path": "src/Server"
+    }
+  }
+}

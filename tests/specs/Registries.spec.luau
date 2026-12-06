@@ -1,0 +1,111 @@
+local ItemRegistry = require(Shared.ItemRegistry)
+local CropRegistry = require(Shared.CropRegistry)
+
+describe("ItemRegistry", function()
+	it("applies defaults and freezes definitions", function()
+		local items = ItemRegistry.new({ { Id = "stone" } })
+		local stone = items:Get("stone")
+		expect(stone.DisplayName).toBe("stone")
+		expect(stone.Category).toBe("Misc")
+		expect(stone.MaxStack).toBe(99)
+		expect(table.isfrozen(stone)).toBe(true)
+	end)
+
+	it("accepts an Id-keyed dictionary", function()
+		local items = ItemRegistry.new({ wheat = { DisplayName = "Wheat" }, corn = {} })
+		expect(items:Has("wheat")).toBe(true)
+		expect(items:Get("corn").Id).toBe("corn")
+		expect(items:Count()).toBe(2)
+	end)
+
+	it("rejects typos, duplicates and bad values", function()
+		expect(function()
+			ItemRegistry.new({ { Id = "a", MaxStak = 5 } })
+		end).toThrow("unexpected key MaxStak")
+		expect(function()
+			ItemRegistry.new({ { Id = "a" }, { Id = "a" } })
+		end).toThrow("duplicate item id")
+		expect(function()
+			ItemRegistry.new({ { Id = "a", MaxStack = 0 } })
+		end).toThrow("MaxStack")
+		expect(function()
+			ItemRegistry.new({ { Id = "has space" } })
+		end).toThrow("item.Id")
+	end)
+
+	it("filters by category and tag", function()
+		local items = ItemRegistry.new({
+			{ Id = "a", Category = "Seed", Tags = { "spring" } },
+			{ Id = "b", Category = "Crop" },
+			{ Id = "c", Category = "Seed" },
+		})
+		expect(#items:ByCategory("Seed")).toBe(2)
+		expect(items:ByTag("spring")[1].Id).toBe("a")
+		expect(items:GetMaxStack("missing")).toBeNil()
+	end)
+end)
+
+describe("CropRegistry", function()
+	local items = ItemRegistry.new({ { Id = "seed" }, { Id = "crop" }, { Id = "seed2" } })
+
+	local function crop(overrides)
+		local definition = { Id = "test", SeedItem = "seed", HarvestItem = "crop", GrowthTime = 10 }
+		for key, value in overrides or {} do
+			definition[key] = value
+		end
+		return definition
+	end
+
+	it("normalizes defaults", function()
+		local crops = CropRegistry.new({ crop() }, items)
+		local test = crops:Get("test")
+		expect(test.Stages).toEqual({ "Seed", "Sprout", "Growing", "Ready" })
+		expect(test.StageThresholds[1]).toBe(0)
+		expect(test.StageThresholds[4]).toBe(1)
+		expect(test.Yield).toEqual({ Min = 1, Max = 1 })
+		expect(crops:GetBySeed("seed").Id).toBe("test")
+		expect(crops:IsSeed("crop")).toBe(false)
+	end)
+
+	it("checks referenced items exist", function()
+		expect(function()
+			CropRegistry.new({ crop({ SeedItem = "nope" }) }, items)
+		end).toThrow("unknown item")
+	end)
+
+	it("validates stage thresholds", function()
+		expect(function()
+			CropRegistry.new({ crop({ StageThresholds = { 0, 0.5, 0.4, 1 } }) }, items)
+		end).toThrow("strictly increase")
+		expect(function()
+			CropRegistry.new({ crop({ Stages = { "A", "B" }, StageThresholds = { 0.1, 1 } }) }, items)
+		end).toThrow("first threshold")
+		expect(function()
+			CropRegistry.new({ crop({ StageThresholds = { 0, 1 } }) }, items)
+		end).toThrow("one entry per stage")
+	end)
+
+	it("validates yields, watering and regrowth", function()
+		expect(function()
+			CropRegistry.new({ crop({ Yield = { Min = 3, Max = 1 } }) }, items)
+		end).toThrow("Min cannot be greater")
+		expect(function()
+			CropRegistry.new({ crop({ WaterSpeedMultiplier = 2 }) }, items)
+		end).toThrow("WaterDuration")
+		expect(function()
+			CropRegistry.new({ crop({ Regrow = { Stage = 4 } }) }, items)
+		end).toThrow("Regrow.Stage")
+		expect(function()
+			CropRegistry.new({ crop({ GrowthTime = 0 }) }, items)
+		end).toThrow("GrowthTime")
+	end)
+
+	it("rejects a seed shared by two crops and duplicate ids", function()
+		expect(function()
+			CropRegistry.new({ crop(), crop({ Id = "other" }) }, items)
+		end).toThrow("is used by both")
+		expect(function()
+			CropRegistry.new({ crop(), crop({ SeedItem = "seed2" }) }, items)
+		end).toThrow("duplicate crop id")
+	end)
+end)

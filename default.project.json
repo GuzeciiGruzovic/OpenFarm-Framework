@@ -1,0 +1,59 @@
+{
+  "name": "OpenFarm-Framework",
+  "servePort": 34890,
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "OpenFarm": {
+        "$path": "src/Shared"
+      },
+      "OpenFarmDemoContent": {
+        "$path": "examples/demo/shared/DemoContent.luau"
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "OpenFarmServer": {
+        "$path": "src/Server"
+      },
+      "OpenFarmDemo": {
+        "$path": "examples/demo/server"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "OpenFarmDemoClient": {
+          "$path": "examples/demo/client"
+        }
+      }
+    },
+    "Workspace": {
+      "$className": "Workspace",
+      "Baseplate": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Locked": true,
+          "Size": [400, 4, 400],
+          "Position": [0, -2, 0],
+          "Color": [0.38, 0.6, 0.3],
+          "Material": "Grass",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth"
+        }
+      },
+      "SpawnLocation": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Anchored": true,
+          "Size": [10, 1, 10],
+          "Position": [0, 0.5, 0],
+          "Duration": 0
+        }
+      }
+    }
+  }
+}

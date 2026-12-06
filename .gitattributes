@@ -1,0 +1,6 @@
+# Keep LF line endings in the repository and working copies on every platform.
+* text=auto eol=lf
+
+# Binary Roblox files (normally ignored, but never treat them as text)
+*.rbxl binary
+*.rbxm binary
